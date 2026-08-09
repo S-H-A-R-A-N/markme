@@ -1,0 +1,21 @@
+# Virtual environment
+.venv/
+venv/
+ENV/
+
+# Python caches
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Local database
+backend/markme.db
+
+# Dynamically generated face samples & trained models
+backend/faces/
+backend/models/
+
+# OS files
+.DS_Store
+Thumbs.db

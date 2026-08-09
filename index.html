@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0a0f1e">
+  <meta name="description" content="MarkMe — AI-powered student attendance with Bluetooth Beacon and Face Recognition">
+  <title>MarkMe — AI Attendance Portal</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="app-container">
+
+  <!-- ══════════════════ LOADING SCREEN ══════════════════ -->
+  <div id="loading-screen">
+    <div class="loading-logo">
+      <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M24 4L44 14V26C44 35.4 35.2 43.2 24 46C12.8 43.2 4 35.4 4 26V14L24 4Z" fill="rgba(255,255,255,0.15)" stroke="white" stroke-width="2"/>
+        <path d="M16 24L21 29L32 18" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div>
+      <div class="loading-title">MarkMe</div>
+      <div class="loading-subtitle">AI-Powered Attendance System</div>
+    </div>
+    <div class="loading-bar-track">
+      <div class="loading-bar-fill"></div>
+    </div>
+  </div>
+
+  <!-- ══════════════════ HEADER ══════════════════ -->
+  <header id="top-header" style="display:none;">
+    <h1 id="header-title">Dashboard</h1>
+    <div class="header-actions">
+      <!-- Theme Toggle -->
+      <div id="theme-toggle" class="header-icon-btn" onclick="toggleTheme()" title="Toggle theme" tabindex="0" role="button" aria-label="Toggle light/dark mode">
+        <svg id="theme-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+          <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+          <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+          <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+        </svg>
+      </div>
+      <!-- Avatar -->
+      <div class="user-avatar-small" id="header-avatar" onclick="navTo('profile')" tabindex="0" role="button" aria-label="Go to profile">
+        <span id="avatar-initials">?</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ══════════════════ MAIN CONTENT ══════════════════ -->
+  <main id="main-content">
+
+    <!-- ── LOGIN VIEW ── -->
+    <section id="login" class="view active" aria-label="Login">
+      <div class="login-logo-wrap">
+        <svg viewBox="0 0 48 48" fill="none">
+          <path d="M24 4L44 14V26C44 35.4 35.2 43.2 24 46C12.8 43.2 4 35.4 4 26V14L24 4Z" fill="rgba(255,255,255,0.15)" stroke="white" stroke-width="2"/>
+          <path d="M16 24L21 29L32 18" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="login-card">
+        <h2>MarkMe</h2>
+        <p>AI-powered attendance with Bluetooth &amp; Face Recognition</p>
+        <button class="google-btn btn-icon ripple" id="google-login-btn" onclick="simulateGoogleLogin()" aria-label="Sign in with Google">
+          <svg viewBox="0 0 24 24" width="22" height="22" xmlns="http://www.w3.org/2000/svg">
+            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+          </svg>
+          Continue with Google
+        </button>
+        <div id="login-spinner" style="display:none; margin-top:24px; text-align:center;">
+          <svg class="spinner" viewBox="0 0 50 50" width="32" height="32" style="margin:0 auto;display:block;">
+            <circle cx="25" cy="25" r="20" fill="none" class="path" stroke-width="5"></circle>
+          </svg>
+          <p style="margin-top:10px;font-size:0.85rem;color:var(--text-muted);">Authenticating…</p>
+        </div>
+        <p class="login-footer">By signing in you agree to our <span>Terms of Service</span></p>
+      </div>
+    </section>
+
+    <!-- ── PROFILE COMPLETION VIEW ── -->
+    <section id="profile-completion" class="view hidden" aria-label="Complete Profile">
+      <div class="welcome-card glass-panel" style="margin-top:16px;">
+        <h2 style="font-family:var(--font-display);font-size:1.4rem;font-weight:700;">Complete Your Profile</h2>
+        <p style="color:var(--text-muted);margin-top:6px;">Fill in your details to activate your student account.</p>
+      </div>
+      <form id="profile-form" class="glass-form glass-panel" onsubmit="submitProfile(event)">
+        <div class="form-group">
+          <label for="reg-name">Full Name</label>
+          <input type="text" required id="reg-name" placeholder="E.g., Arjun Kumar" autocomplete="name">
+        </div>
+        <div class="form-group">
+          <label for="reg-no">Register Number</label>
+          <input type="text" required id="reg-no" placeholder="E.g., 312824243001" autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label for="reg-year">Year of Study</label>
+          <select id="reg-year" required class="glass-select" style="width:100%;margin-bottom:0;">
+            <option value="" disabled selected>Select Year</option>
+            <option value="1">1st Year</option>
+            <option value="2">2nd Year</option>
+            <option value="3">3rd Year</option>
+            <option value="4">4th Year</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-top:14px;">
+          <label for="reg-dept">Department</label>
+          <select id="reg-dept" required class="glass-select" style="width:100%;margin-bottom:0;">
+            <option value="" disabled selected>Select Department</option>
+            <option value="CSE">Computer Science Engineering</option>
+            <option value="IT">Information Technology</option>
+            <option value="ECE">Electronics &amp; Communication Engineering</option>
+            <option value="MECH">Mechanical Engineering</option>
+            <option value="AIDS">AI &amp; Data Science</option>
+            <option value="BME">Biomedical Engineering</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-top:14px;">
+          <label for="reg-section">Section</label>
+          <select id="reg-section" class="glass-select" style="width:100%;margin-bottom:0;">
+            <option value="A">Section A</option>
+            <option value="B">Section B</option>
+            <option value="C">Section C</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-top:14px;">
+          <label for="reg-email">College Email ID</label>
+          <input type="email" required id="reg-email" placeholder="24cse01@act.edu.in" autocomplete="email">
+        </div>
+        <button type="submit" class="btn-primary large-action ripple" style="margin-top:8px;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+          </svg>
+          Save &amp; Continue
+        </button>
+      </form>
+    </section>
+
+    <!-- ── FACE ENROLLMENT VIEW ── -->
+    <section id="enroll-face" class="view hidden" aria-label="Face Enrollment">
+      <div class="welcome-card glass-panel" style="margin-top:16px;">
+        <h2 style="font-family:var(--font-display);font-size:1.3rem;font-weight:700;">📸 Enroll Your Face</h2>
+        <p style="color:var(--text-muted);margin-top:6px;">We'll capture 5 frames automatically so the AI can recognise you for attendance.</p>
+        <div class="ai-badge">One-time setup • Fully private</div>
+      </div>
+      <div class="glass-panel" style="text-align:center;padding:24px;">
+        <div class="enroll-video-wrap">
+          <video id="enroll-video" autoplay playsinline muted></video>
+          <canvas id="enroll-canvas" style="display:none;"></canvas>
+        </div>
+        <div class="enroll-progress">
+          <div class="enroll-bar" id="enroll-bar" style="width:0%"></div>
+        </div>
+        <div class="enroll-counter" id="enroll-counter">0 / 5 frames captured</div>
+        <div id="enroll-status" style="margin-top:10px;font-size:0.85rem;color:var(--text-muted);"></div>
+        <div style="display:flex;gap:12px;margin-top:20px;">
+          <button id="enroll-start-btn" class="btn-primary btn-icon ripple" style="flex:1;" onclick="startEnrollment()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662"/>
+            </svg>
+            Start Camera
+          </button>
+          <button id="enroll-capture-btn" class="btn-success btn-icon ripple" style="flex:1;display:none;" onclick="captureEnrollFrame()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>
+            </svg>
+            Capture
+          </button>
+        </div>
+        <button id="enroll-submit-btn" class="btn-primary large-action ripple" style="display:none;" onclick="submitEnrollment()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          Submit &amp; Train Model
+        </button>
+      </div>
+    </section>
+
+    <!-- ── DASHBOARD VIEW ── -->
+    <section id="dashboard" class="view hidden" aria-label="Dashboard">
+      <!-- Welcome Card -->
+      <div class="welcome-card glass-panel">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+          <div>
+            <h2 id="dashboard-welcome" style="font-family:var(--font-display);">Hello, Student! 👋</h2>
+            <p id="dashboard-subtext" style="color:var(--text-muted);margin-top:4px;">Ready to mark your attendance?</p>
+          </div>
+          <div id="overall-risk-badge" class="risk-badge risk-safe">✓ Safe</div>
+        </div>
+        <div class="ai-badge" id="ai-badge-text">✦ AI Insights ready</div>
+      </div>
+
+      <!-- Stats Grid -->
+      <div class="stats-grid">
+        <div class="stat-card glass-panel">
+          <div class="stat-icon">📊</div>
+          <div class="stat-value text-gradient" id="dash-overall-pct">—</div>
+          <div class="stat-label">Overall Attendance</div>
+        </div>
+        <div class="stat-card glass-panel">
+          <div class="stat-icon">📅</div>
+          <div class="stat-value text-accent" id="dash-today-classes">—</div>
+          <div class="stat-label">Today's Classes</div>
+        </div>
+        <div class="stat-card glass-panel">
+          <div class="stat-icon">✅</div>
+          <div class="stat-value" style="color:var(--success);" id="dash-attended">—</div>
+          <div class="stat-label">Classes Attended</div>
+        </div>
+        <div class="stat-card glass-panel">
+          <div class="stat-icon">⚠️</div>
+          <div class="stat-value" style="color:var(--warning);" id="dash-absent">—</div>
+          <div class="stat-label">Classes Missed</div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <h3 class="section-title">Quick Actions</h3>
+      <div class="quick-actions">
+        <button class="btn-primary btn-icon ripple" onclick="navTo('mark-attendance')" id="mark-btn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+          Mark Attendance
+        </button>
+        <button class="btn-secondary btn-icon ripple" onclick="navTo('leave-request')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+          </svg>
+          Apply Leave/OD
+        </button>
+      </div>
+
+      <!-- AI Insights -->
+      <div class="ai-insights-card" id="ai-insights-panel">
+        <h4>AI Attendance Insights</h4>
+        <div id="ai-insights-body">
+          <div class="skeleton skeleton-line" style="width:80%;"></div>
+          <div class="skeleton skeleton-line" style="width:60%;"></div>
+          <div class="skeleton skeleton-line" style="width:70%;"></div>
+        </div>
+      </div>
+
+      <!-- Weekly Chart -->
+      <h3 class="section-title">Weekly Attendance</h3>
+      <div class="glass-panel" style="padding:16px;">
+        <div class="chart-wrap" style="height:160px;">
+          <canvas id="weekly-chart"></canvas>
+        </div>
+      </div>
+
+      <!-- Today's Schedule -->
+      <h3 class="section-title">Today's Schedule</h3>
+      <div class="schedule-list" id="today-schedule">
+        <div class="glass-panel schedule-item">
+          <div class="skeleton skeleton-line" style="width:50px;height:12px;"></div>
+          <div class="details" style="flex:1">
+            <div class="skeleton skeleton-line" style="width:140px;height:14px;margin-bottom:6px;"></div>
+            <div class="skeleton skeleton-line" style="width:80px;height:10px;"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── MARK ATTENDANCE VIEW ── -->
+    <section id="mark-attendance" class="view hidden" aria-label="Mark Attendance">
+      <!-- Stepper -->
+      <div class="stepper glass-panel" style="padding:16px 20px;margin-top:16px;">
+        <div class="step" id="step-1">
+          <div class="step-circle">1</div>
+          <div class="step-label">Face ID</div>
+        </div>
+        <div class="step-line" id="step-line-1"></div>
+        <div class="step" id="step-2">
+          <div class="step-circle">2</div>
+          <div class="step-label">Bluetooth</div>
+        </div>
+        <div class="step-line" id="step-line-2"></div>
+        <div class="step" id="step-3">
+          <div class="step-circle">3</div>
+          <div class="step-label">Done</div>
+        </div>
+      </div>
+
+      <!-- Active Class Details Card -->
+      <div id="active-class-card" class="glass-panel active-class-card" style="display:none;margin-top:16px;padding:16px;text-align:left;border-left:4px solid #6366f1;">
+        <h4 id="active-class-subject" style="font-weight:600;font-size:1.1rem;color:white;margin:0;">Machine Learning</h4>
+        <div style="display:flex;justify-content:space-between;margin-top:8px;font-size:0.85rem;color:var(--text-muted);">
+          <span id="active-class-time">09:00 AM - 10:00 AM</span>
+          <span id="active-class-room">Room 405 • Dr. Arun Kumar</span>
+        </div>
+      </div>
+
+      <!-- Step 1: Face Recognition -->
+      <div id="face-panel" class="glass-panel face-panel">
+        <h3 class="section-title" style="justify-content:center;margin-bottom:16px;">Face Verification</h3>
+        <div class="camera-wrap">
+          <video id="face-video" autoplay playsinline muted class="camera-video"></video>
+          <canvas id="face-canvas" class="camera-canvas"></canvas>
+          <div class="camera-frame-overlay"></div>
+          <div class="scanning-line" id="scan-line" style="display:none;"></div>
+        </div>
+        <div id="liveness-badge" class="liveness-indicator" style="display:none;">
+          <span class="liveness-dot"></span> Liveness Detected
+        </div>
+        <div id="confidence-wrap" style="display:none;">
+          <div class="confidence-ring">
+            <svg viewBox="0 0 36 36">
+              <path class="ring-bg" d="M18 2 a16 16 0 0 1 0 32 a16 16 0 0 1 0 -32"/>
+              <path class="ring-fill" id="conf-ring" stroke-dasharray="0,100" d="M18 2 a16 16 0 0 1 0 32 a16 16 0 0 1 0 -32"/>
+              <text x="18" y="20.5" class="ring-text" id="conf-text">0%</text>
+            </svg>
+          </div>
+        </div>
+        <p class="camera-hint" id="face-hint">Start camera to begin face scan</p>
+        <div id="face-error-card" class="error-card" style="display:none;text-align:left;margin:12px 0;">
+          <span class="error-icon" id="face-error-icon">⚠️</span>
+          <div class="error-body">
+            <h4 id="face-error-title">Face Error</h4>
+            <p  id="face-error-msg">Please try again.</p>
+            <span class="error-action" onclick="startFaceCamera()">Retry →</span>
+          </div>
+        </div>
+        <button id="face-start-btn" class="btn-primary large-action ripple" onclick="startFaceCamera()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+            <circle cx="12" cy="13" r="4"/>
+          </svg>
+          Start Face Scan
+        </button>
+        <button id="face-capture-btn" class="btn-success large-action ripple" onclick="captureFace()" style="display:none;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+          Verify &amp; Mark Attendance
+        </button>
+      </div>
+
+      <!-- Step 2: Bluetooth (locked until Face ID ok) -->
+      <div id="bt-panel" class="glass-panel bluetooth-panel" style="opacity:0.4;pointer-events:none;">
+        <div class="bt-rings">
+          <div class="bt-ring"></div>
+          <div class="bt-ring"></div>
+          <div class="bt-ring"></div>
+          <div class="bt-icon">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+              <polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/>
+            </svg>
+          </div>
+        </div>
+        <p class="bt-status" id="bt-status-text">Tap to scan for classroom beacon</p>
+        <div id="bt-chip" class="bt-status-chip chip-scanning" style="display:none;">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="8"/></svg>
+          Scanning…
+        </div>
+        <div id="bt-error-card" class="error-card" style="display:none;text-align:left;">
+          <span class="error-icon">⚠️</span>
+          <div class="error-body">
+            <h4 id="bt-error-title">Bluetooth Error</h4>
+            <p  id="bt-error-msg">Could not connect to beacon.</p>
+            <span class="error-action" onclick="startBluetoothScan()">Try Again →</span>
+          </div>
+        </div>
+        <div id="bt-success-info" style="display:none;text-align:left;margin-top:12px;">
+          <div class="detail-row">
+            <span class="detail-label">Subject</span>
+            <span class="detail-value" id="bt-subject-name">—</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Room</span>
+            <span class="detail-value" id="bt-room">—</span>
+          </div>
+          <div class="detail-row">
+            <span class="detail-label">Signal (RSSI)</span>
+            <span class="detail-value" id="bt-rssi">—</span>
+          </div>
+        </div>
+        <button id="bt-scan-btn" class="btn-primary large-action ripple" onclick="startBluetoothScan()" style="margin-top:16px;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/>
+          </svg>
+          Scan Bluetooth Beacon
+        </button>
+      </div>
+
+      <!-- Legacy compat elements (hidden but kept for JS) -->
+      <div id="attendance-status-msg"  class="status-message" style="display:none;"></div>
+      <div id="beacon-location-status" style="display:none;"></div>
+      <button id="capture-btn"         style="display:none;"></button>
+    </section>
+
+    <!-- ── ATTENDANCE SUCCESS VIEW ── -->
+    <section id="attendance-success" class="view hidden" style="padding-top:16px;" aria-label="Attendance Marked">
+      <div class="success-hero glass-panel">
+        <div class="confetti-container" id="confetti-container"></div>
+        <div class="success-checkmark">
+          <svg viewBox="0 0 40 40" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="8 20 16 28 32 12"/>
+          </svg>
+        </div>
+        <h2>Attendance Marked!</h2>
+        <p>Your presence has been recorded successfully</p>
+        <div style="margin-top:12px;">
+          <span class="risk-badge risk-safe">✓ Beacon Verified</span>
+          <span class="risk-badge risk-safe" style="margin-left:8px;">✓ Face Verified</span>
+        </div>
+      </div>
+
+      <div class="glass-panel success-details">
+        <h3 class="section-title" style="margin-top:0;">Attendance Details</h3>
+        <div class="detail-row"><span class="detail-label">Student Name</span>   <span class="detail-value" id="suc-name">—</span></div>
+        <div class="detail-row"><span class="detail-label">Register Number</span><span class="detail-value" id="suc-reg">—</span></div>
+        <div class="detail-row"><span class="detail-label">Department</span>     <span class="detail-value" id="suc-dept">—</span></div>
+        <div class="detail-row"><span class="detail-label">Subject</span>        <span class="detail-value" id="suc-subject">—</span></div>
+        <div class="detail-row"><span class="detail-label">Faculty</span>        <span class="detail-value" id="suc-faculty">—</span></div>
+        <div class="detail-row"><span class="detail-label">Room</span>           <span class="detail-value" id="suc-room">—</span></div>
+        <div class="detail-row"><span class="detail-label">Date</span>           <span class="detail-value" id="suc-date">—</span></div>
+        <div class="detail-row"><span class="detail-label">Time</span>           <span class="detail-value" id="suc-time">—</span></div>
+        <div class="detail-row"><span class="detail-label">Face Confidence</span><span class="detail-value verified" id="suc-conf">—</span></div>
+        <div class="detail-row"><span class="detail-label">Attendance ID</span>  <span class="detail-value att-id" id="suc-att-id">—</span></div>
+      </div>
+      <button class="btn-primary large-action ripple" onclick="navTo('dashboard')" style="margin-bottom:20px;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+        Back to Dashboard
+      </button>
+    </section>
+
+    <!-- ── HISTORY VIEW ── -->
+    <section id="history" class="view hidden" aria-label="Attendance History">
+      <div class="history-controls" style="margin-top:16px;">
+        <select class="glass-select" id="history-month-select" onchange="loadHistory(this.value)" aria-label="Select month">
+          <!-- Populated by JS -->
+        </select>
+      </div>
+      <div class="history-list" id="history-list">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- ── ANALYTICS VIEW ── -->
+    <section id="analytics" class="view hidden" aria-label="Analytics">
+      <!-- Overall Circular -->
+      <div class="chart-container glass-panel" style="margin-top:16px;">
+        <div class="circular-chart">
+          <svg viewBox="0 0 36 36" class="circular-svg">
+            <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+            <path class="circle-progress" id="analytics-circle" stroke-dasharray="0,100"
+                  d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+            <text x="18" y="20.35" class="percentage" id="analytics-pct">—</text>
+          </svg>
+        </div>
+        <div class="chart-label">Overall Attendance</div>
+        <div id="analytics-risk" class="risk-badge risk-safe" style="margin-top:8px;">Calculating…</div>
+      </div>
+
+      <!-- Monthly Chart -->
+      <h3 class="section-title">Monthly Trend</h3>
+      <div class="glass-panel" style="padding:16px;">
+        <div class="chart-wrap" style="height:160px;">
+          <canvas id="monthly-chart"></canvas>
+        </div>
+      </div>
+
+      <!-- Subject Bars -->
+      <h3 class="section-title">Subject-wise Breakdown</h3>
+      <div class="subject-bars glass-panel" id="subject-bars">
+        <div class="bar-item"><div class="bar-info"><span>Loading…</span><span></span></div><div class="bar-track"><div class="bar-fill skeleton" style="width:70%;"></div></div></div>
+        <div class="bar-item"><div class="bar-info"><span>Loading…</span><span></span></div><div class="bar-track"><div class="bar-fill skeleton" style="width:50%;"></div></div></div>
+        <div class="bar-item"><div class="bar-info"><span>Loading…</span><span></span></div><div class="bar-track"><div class="bar-fill skeleton" style="width:85%;"></div></div></div>
+      </div>
+
+      <!-- AI Insights -->
+      <div class="ai-insights-card">
+        <h4>AI Recommendations</h4>
+        <div id="analytics-insights">
+          <div class="insight-item"><span class="insight-icon">💡</span><span class="insight-text">Loading insights…</span></div>
+        </div>
+      </div>
+
+      <!-- Report Downloads -->
+      <h3 class="section-title">Download Reports</h3>
+      <div class="report-section">
+        <div class="glass-panel report-card" style="flex-direction:column;align-items:stretch;gap:12px;">
+          <div style="display:flex;align-items:center;gap:14px;">
+            <div class="report-icon daily">📅</div>
+            <div class="report-body">
+              <h4>Daily Attendance Report</h4>
+              <p>All class records for a specific date</p>
+            </div>
+          </div>
+          <div class="report-date-picker">
+            <input type="date" id="daily-report-date" aria-label="Select date for daily report">
+            <select id="daily-report-dept" class="glass-select" aria-label="Filter by department">
+              <option value="">All Departments</option>
+              <option value="CSE">CSE</option>
+              <option value="IT">IT</option>
+              <option value="ECE">ECE</option>
+              <option value="MECH">MECH</option>
+              <option value="AIDS">AIDS</option>
+              <option value="BME">BME</option>
+            </select>
+          </div>
+          <button class="btn-success btn-icon ripple" onclick="downloadDailyReport()" style="width:100%;justify-content:center;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Download Daily Excel
+          </button>
+        </div>
+
+        <div class="glass-panel report-card" style="flex-direction:column;align-items:stretch;gap:12px;margin-top:0;">
+          <div style="display:flex;align-items:center;gap:14px;">
+            <div class="report-icon monthly">📊</div>
+            <div class="report-body">
+              <h4>Monthly Attendance Report</h4>
+              <p>Subject-wise summary with risk analysis</p>
+            </div>
+          </div>
+          <div class="report-date-picker">
+            <input type="month" id="monthly-report-month" aria-label="Select month for monthly report">
+            <select id="monthly-report-dept" class="glass-select" aria-label="Filter by department">
+              <option value="">All Departments</option>
+              <option value="CSE">CSE</option>
+              <option value="IT">IT</option>
+              <option value="ECE">ECE</option>
+              <option value="MECH">MECH</option>
+              <option value="AIDS">AIDS</option>
+              <option value="BME">BME</option>
+            </select>
+          </div>
+          <button class="btn-primary btn-icon ripple" onclick="downloadMonthlyReport()" style="width:100%;justify-content:center;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Download Monthly Excel
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── LEAVE / OD REQUEST VIEW ── -->
+    <section id="leave-request" class="view hidden" aria-label="Leave Request">
+      <div class="toggle-container glass-panel" style="margin-top:16px;">
+        <div class="toggle-pill active" id="btn-leave" onclick="switchRequestType('leave')" role="tab" tabindex="0">Leave Request</div>
+        <div class="toggle-pill" id="btn-od" onclick="switchRequestType('od')" role="tab" tabindex="0">On Duty (OD)</div>
+      </div>
+      <form id="request-form" class="glass-form glass-panel" onsubmit="submitRequest(event)">
+        <div class="form-group">
+          <label for="req-from">From Date</label>
+          <input type="date" required id="req-from" aria-label="From date">
+        </div>
+        <div class="form-group">
+          <label for="req-to">To Date</label>
+          <input type="date" required id="req-to" aria-label="To date">
+        </div>
+        <div id="dynamic-fields">
+          <div class="form-group">
+            <label for="req-reason">Reason</label>
+            <textarea rows="3" required id="req-reason" placeholder="Enter valid reason…"></textarea>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Supporting Document <span style="color:var(--text-dim);">(Optional)</span></label>
+          <div class="file-upload">
+            <input type="file" id="req-file" aria-label="Upload supporting document">
+            <div class="upload-btn">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+              Choose File
+            </div>
+          </div>
+        </div>
+        <button type="submit" class="btn-primary full-width ripple">Submit Request</button>
+      </form>
+    </section>
+
+    <!-- ── NOTIFICATIONS VIEW ── -->
+    <section id="notifications" class="view hidden" aria-label="Notifications">
+      <div class="notification-list" id="notif-list" style="margin-top:16px;">
+        <!-- Populated by JS -->
+        <div class="notification-item glass-panel unread">
+          <div class="icon-circle success-light">🎉</div>
+          <div class="content">
+            <h4>Welcome to MarkMe!</h4>
+            <p>AI-powered attendance is now active.</p>
+            <span class="time">Just now</span>
+          </div>
+        </div>
+        <div class="notification-item glass-panel">
+          <div class="icon-circle warning-light">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+          </div>
+          <div class="content">
+            <h4>Attendance Reminder</h4>
+            <p>Don't forget to mark attendance for today's classes.</p>
+            <span class="time">Today</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── PROFILE VIEW ── -->
+    <section id="profile" class="view hidden" aria-label="Profile">
+      <div class="profile-header glass-panel" style="margin-top:16px;">
+        <div class="profile-avatar large-avatar" id="profile-avatar-display">?</div>
+        <h2 id="profile-name-display">Student</h2>
+        <p id="profile-dept-display" class="text-muted">Department • Year</p>
+        <div id="profile-reg-display" class="badge">Student ID: —</div>
+        <div class="profile-stats">
+          <div class="pstat"><div class="pstat-value text-gradient" id="pstat-att">—</div><div class="pstat-label">Attendance</div></div>
+          <div class="pstat"><div class="pstat-value" style="color:var(--accent);" id="pstat-attended">—</div><div class="pstat-label">Attended</div></div>
+          <div class="pstat"><div class="pstat-value" style="color:var(--warning);" id="pstat-missed">—</div><div class="pstat-label">Missed</div></div>
+        </div>
+      </div>
+
+      <!-- QR Student ID -->
+      <div class="glass-panel qr-container">
+        <h4 style="font-weight:600;margin-bottom:12px;">🎫 Student QR ID</h4>
+        <div class="qr-grid" id="qr-code-display">
+          <!-- SVG QR generated by JS -->
+        </div>
+        <p class="qr-label" id="qr-label-text">Scan to identify student</p>
+      </div>
+
+      <!-- Achievements -->
+      <h3 class="section-title">Achievements</h3>
+      <div class="achievements-row" id="achievements-row">
+        <div class="achievement-badge"><div class="achievement-icon">🔥</div><div class="achievement-name">7-Day Streak</div></div>
+        <div class="achievement-badge"><div class="achievement-icon">⭐</div><div class="achievement-name">Star Student</div></div>
+        <div class="achievement-badge"><div class="achievement-icon">📚</div><div class="achievement-name">100% Week</div></div>
+        <div class="achievement-badge"><div class="achievement-icon">🏆</div><div class="achievement-name">Top Attendee</div></div>
+      </div>
+
+      <!-- Profile Links -->
+      <div class="profile-links" style="margin-top:16px;">
+        <div class="glass-panel profile-link" onclick="navTo('enroll-face')" tabindex="0" role="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662"/>
+          </svg>
+          <span>Re-enroll Face</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="arrow">
+            <polyline points="9 18 15 12 9 6"/>
+          </svg>
+        </div>
+        <div class="glass-panel profile-link" onclick="navTo('notifications')" tabindex="0" role="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+          </svg>
+          <span>Notifications</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="arrow">
+            <polyline points="9 18 15 12 9 6"/>
+          </svg>
+        </div>
+        <div class="glass-panel profile-link danger mt-4" onclick="logoutUser()" tabindex="0" role="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          <span>Logout</span>
+        </div>
+      </div>
+    </section>
+
+  </main><!-- /main -->
+
+  <!-- ══════════════════ BOTTOM NAV ══════════════════ -->
+  <nav id="bottom-nav" style="display:none;" role="navigation" aria-label="Main navigation">
+    <div class="nav-item active" onclick="navTo('dashboard')" data-target="dashboard" tabindex="0" role="link" aria-label="Home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+      </svg>
+      <span>Home</span>
+    </div>
+    <div class="nav-item" onclick="navTo('history')" data-target="history" tabindex="0" role="link" aria-label="History">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+        <line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+      </svg>
+      <span>History</span>
+    </div>
+    <div class="nav-item fab-wrapper" onclick="navTo('mark-attendance')" data-target="mark-attendance" tabindex="0" role="link" aria-label="Mark Attendance">
+      <div class="fab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+      </div>
+    </div>
+    <div class="nav-item" onclick="navTo('analytics')" data-target="analytics" tabindex="0" role="link" aria-label="Analytics">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+      </svg>
+      <span>Stats</span>
+    </div>
+    <div class="nav-item" onclick="navTo('notifications')" data-target="notifications" tabindex="0" role="link" aria-label="Notifications">
+      <div class="icon-wrapper">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+        </svg>
+        <div class="badge-dot" id="notif-dot"></div>
+      </div>
+      <span>Alerts</span>
+    </div>
+  </nav>
+
+</div><!-- /app-container -->
+
+<!-- Toast Container (global) -->
+<div id="toast-container" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Faculty Portal — Agni College of Technology</title>
+  <style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--blue:#185FA5;--blue-light:#E6F1FB;--blue-mid:#B5D4F4;--blue-dark:#0C447C}
+body{font-family:var(--font-sans);background:var(--color-background-tertiary);font-size:14px}
+.app{display:flex;height:100vh;min-height:600px}
+.sidebar{width:215px;background:#185FA5;flex-shrink:0;display:flex;flex-direction:column}
+.sb-logo{padding:18px 18px 14px;border-bottom:0.5px solid rgba(255,255,255,0.15)}
+.sb-logo-name{font-size:14px;font-weight:500;color:#fff;line-height:1.3}
+.sb-logo-sub{font-size:10px;color:rgba(255,255,255,0.5);letter-spacing:0.07em;margin-top:2px}
+.sb-profile{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:0.5px solid rgba(255,255,255,0.15)}
+.sb-av{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500;color:#fff;flex-shrink:0}
+.sb-pname{font-size:13px;font-weight:500;color:#fff}
+.sb-pdept{font-size:11px;color:rgba(255,255,255,0.5)}
+.sb-nav{padding:10px 0;flex:1}
+.sb-section{padding:10px 18px 4px;font-size:10px;letter-spacing:0.1em;color:rgba(255,255,255,0.4)}
+.sb-item{display:flex;align-items:center;gap:10px;padding:9px 18px;font-size:13px;color:rgba(255,255,255,0.7);cursor:pointer;border-left:2px solid transparent;transition:all 0.15s}
+.sb-item:hover{color:#fff;background:rgba(255,255,255,0.1)}
+.sb-item.active{color:#fff;background:rgba(255,255,255,0.15);border-left:2px solid #fff}
+.sb-item svg{width:15px;height:15px;flex-shrink:0}
+.sb-logout{padding:14px 18px;border-top:0.5px solid rgba(255,255,255,0.15)}
+.sb-logout-btn{display:flex;align-items:center;gap:8px;font-size:12px;color:rgba(255,255,255,0.5);cursor:pointer}
+.sb-logout-btn:hover{color:#fff}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary);padding:0 24px;height:52px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.topbar-title{font-size:16px;font-weight:500;color:var(--color-text-primary)}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.notif-btn{width:32px;height:32px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
+.notif-dot{width:7px;height:7px;border-radius:50%;background:#E24B4A;position:absolute;top:6px;right:6px}
+.date-chip{font-size:12px;color:var(--color-text-secondary);background:var(--color-background-secondary);padding:4px 10px;border-radius:var(--border-radius-md)}
+.content{flex:1;overflow-y:auto;padding:22px 24px}
+.screen{display:none}
+.screen.active{display:block}
+
+.stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.stat-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:16px}
+.stat-lbl{font-size:11px;letter-spacing:0.06em;color:var(--color-text-tertiary);margin-bottom:6px}
+.stat-val{font-size:26px;font-weight:500;color:var(--color-text-primary);line-height:1}
+.stat-sub{font-size:11px;color:var(--color-text-tertiary);margin-top:5px}
+.up{color:#0F6E56}.dn{color:#993C1D}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:18px;margin-bottom:18px}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px}
+.card-title{font-size:15px;font-weight:500;color:var(--color-text-primary)}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}
+
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{text-align:left;padding:8px 10px;font-size:11px;letter-spacing:0.05em;color:var(--color-text-tertiary);border-bottom:0.5px solid var(--color-border-tertiary);font-weight:400}
+tbody tr{border-bottom:0.5px solid var(--color-border-tertiary)}
+tbody tr:last-child{border-bottom:none}
+tbody tr:hover{background:var(--color-background-secondary)}
+tbody td{padding:9px 10px;color:var(--color-text-primary)}
+
+.badge{display:inline-flex;align-items:center;padding:3px 8px;border-radius:4px;font-size:11px;font-weight:500}
+.b-present{background:#E1F5EE;color:#085041}
+.b-absent{background:#FCEBEB;color:#791F1F}
+.b-late{background:#FAEEDA;color:#633806}
+.b-pending{background:#E6F1FB;color:#0C447C}
+.b-approved{background:#E1F5EE;color:#085041}
+.b-rejected{background:#FCEBEB;color:#791F1F}
+.b-sent{background:#E1F5EE;color:#085041}
+.b-low{background:#FCEBEB;color:#791F1F}
+.b-ok{background:#E1F5EE;color:#085041}
+
+.prog-wrap{display:flex;align-items:center;gap:8px}
+.prog{height:5px;background:var(--color-background-secondary);border-radius:3px;overflow:hidden;width:70px}
+.prog-fill{height:100%;border-radius:3px;background:#185FA5}
+.prog-warn{background:#D85A30}
+
+.action-btn{font-size:12px;padding:4px 10px;border-radius:var(--border-radius-md);cursor:pointer;font-family:var(--font-sans);border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary)}
+.action-btn:hover{background:var(--color-background-secondary)}
+.btn-approve{border-color:#0F6E56;color:#085041;background:#E1F5EE}
+.btn-approve:hover{background:#9FE1CB}
+.btn-reject{border-color:#A32D2D;color:#791F1F;background:#FCEBEB}
+.btn-reject:hover{background:#F7C1C1}
+.btn-primary{background:#185FA5;color:#fff;border-color:#185FA5;padding:7px 16px;font-size:13px;border-radius:var(--border-radius-md);cursor:pointer;font-family:var(--font-sans);border:none}
+.btn-primary:hover{background:#0C447C}
+
+.form-group{margin-bottom:14px}
+.form-label{font-size:12px;color:var(--color-text-secondary);margin-bottom:5px;display:block}
+input[type=text],input[type=password],input[type=email],select,textarea{width:100%;font-family:var(--font-sans);font-size:13px;padding:8px 12px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary)}
+textarea{resize:vertical;min-height:80px}
+
+.att-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.att-cell{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:10px 12px;cursor:pointer;transition:border-color 0.15s}
+.att-cell.present{border-color:#1D9E75;background:#E1F5EE}
+.att-cell.absent{border-color:#D85A30;background:#FCEBEB}
+.att-cell.late{border-color:#BA7517;background:#FAEEDA}
+.att-roll{font-size:10px;color:var(--color-text-tertiary);margin-bottom:2px}
+.att-name{font-size:12px;font-weight:500;color:var(--color-text-primary)}
+.att-prog{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+.att-status{font-size:10px;margin-top:5px;font-weight:500}
+.att-status.present{color:#085041}
+.att-status.absent{color:#791F1F}
+.att-status.late{color:#633806}
+
+.notif-card{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:14px 16px;margin-bottom:10px;display:flex;align-items:flex-start;gap:12px}
+.notif-icon{width:36px;height:36px;border-radius:50%;background:#E6F1FB;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+
+.login-wrap{display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--color-background-tertiary)}
+.login-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:36px;width:380px}
+.login-logo-circle{width:52px;height:52px;border-radius:50%;background:#185FA5;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+.login-error{font-size:12px;color:#791F1F;background:#FCEBEB;padding:8px 12px;border-radius:var(--border-radius-md);margin-bottom:14px;display:none}
+
+.bar-chart{display:flex;align-items:flex-end;gap:5px;height:90px;margin:12px 0 4px}
+.bc{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1}
+.bf{border-radius:3px 3px 0 0;width:100%;background:#B5D4F4}
+.bf.hi{background:#185FA5}
+.bl{font-size:10px;color:var(--color-text-tertiary)}
+.bv{font-size:10px;color:var(--color-text-secondary)}
+
+.search-input{font-size:13px;padding:6px 10px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);width:180px;font-family:var(--font-sans)}
+.pill-tabs{display:flex;gap:6px}
+.pill{padding:5px 12px;border-radius:20px;font-size:12px;cursor:pointer;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-secondary)}
+.pill.active{background:#185FA5;color:#fff;border-color:#185FA5}
+
+.sub-sent{display:flex;align-items:center;gap:8px;font-size:13px;color:#085041}
+
+/* ── student report dark headings ── */
+.rep-th{background:#0C447C;color:#E6F1FB;font-size:11px;letter-spacing:0.06em;padding:10px 10px;font-weight:500;text-align:left;border-bottom:none}
+.rep-th:first-child{border-radius:6px 0 0 6px}
+.rep-th:last-child{border-radius:0 6px 6px 0}
+</style>
+
+<div id="login-screen" class="login-wrap">
+  <div class="login-card">
+    <div style="text-align:center;margin-bottom:28px">
+      <div class="login-logo-circle"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5-10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div>
+      <div style="font-size:18px;font-weight:500;color:var(--color-text-primary)">Agni College of Technology</div>
+      <div style="font-size:13px;color:var(--color-text-secondary);margin-top:3px">Faculty portal — sign in</div>
+    </div>
+    <div class="login-error" id="login-err">Invalid credentials. Please try again.</div>
+    <div class="form-group"><label class="form-label">Employee ID / Email</label><input type="text" id="l-user" placeholder="faculty@act.edu.in" value="arjun.mehta@act.edu.in"></div>
+    <div class="form-group"><label class="form-label">Password</label><input type="password" id="l-pass" placeholder="••••••••" value="password123"></div>
+    <button class="btn-primary" style="width:100%;margin-top:8px" onclick="doLogin()">Sign in</button>
+    <div style="text-align:center;margin-top:14px;font-size:12px;color:var(--color-text-tertiary)">Forgot password? Contact IT helpdesk · Ext. 201</div>
+  </div>
+</div>
+
+<div id="portal" style="display:none" class="app">
+  <div class="sidebar">
+    <div class="sb-logo">
+      <div class="sb-logo-name">Agni College of Technology</div>
+      <div class="sb-logo-sub">Faculty Portal</div>
+    </div>
+    <div class="sb-profile">
+      <div class="sb-av">AM</div>
+      <div><div class="sb-pname">Prof. Arjun Mehta</div><div class="sb-pdept">Dept. of CSE</div></div>
+    </div>
+    <nav class="sb-nav">
+      <div class="sb-section">Overview</div>
+      <div class="sb-item active" onclick="nav('dashboard',this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>Dashboard</div>
+      <div class="sb-section">Attendance</div>
+      <div class="sb-item" onclick="nav('monitor',this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 5v3l2 2"/></svg>Class monitoring</div>
+      <div class="sb-item" onclick="nav('report',this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13V8M6 13V5M9 13V7M12 13V3"/></svg>Student reports</div>
+      <div class="sb-section">Requests</div>
+      <div class="sb-item" onclick="nav('od',this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M5 7h6M5 10h4"/></svg>OD requests <span id="od-badge" style="margin-left:auto;background:#E24B4A;color:#fff;font-size:10px;padding:1px 6px;border-radius:10px">3</span></div>
+      <div class="sb-item" onclick="nav('sub',this)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="5" r="2.5"/><path d="M2 13c0-2.2 1.8-4 4-4M10 9l1.5 1.5L14 8"/></svg>Substitute notify</div>
+    </nav>
+    <div class="sb-logout"><div class="sb-logout-btn" onclick="doLogout()"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 8h7M11 6l2 2-2 2M10 4V3H3v10h7v-1"/></svg>Sign out</div></div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="page-title">Dashboard</div>
+      <div class="topbar-right">
+        <div class="date-chip">Sun, 15 Mar 2026</div>
+        <div class="notif-btn"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2a4 4 0 014 4v2l1 2H3l1-2V6a4 4 0 014-4zM7 12a1 1 0 002 0"/></svg><div class="notif-dot"></div></div>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <div id="s-dashboard" class="screen active">
+        <div class="stat-grid">
+          <div class="stat-card"><div class="stat-lbl">Overall attendance</div><div class="stat-val">82%</div><div class="stat-sub dn">▼ 3% vs last month</div></div>
+          <div class="stat-card"><div class="stat-lbl">Total students</div><div class="stat-val">148</div><div class="stat-sub">across 4 courses</div></div>
+          <div class="stat-card"><div class="stat-lbl">At risk (&lt;75%)</div><div class="stat-val" style="color:#D85A30">14</div><div class="stat-sub dn">action needed</div></div>
+          <div class="stat-card"><div class="stat-lbl">OD pending</div><div class="stat-val" style="color:#185FA5">3</div><div class="stat-sub">awaiting review</div></div>
+        </div>
+        <div class="two-col">
+          <div class="card" style="margin-bottom:0">
+            <div class="card-header"><div class="card-title">Weekly attendance — CS 301</div></div>
+            <div class="bar-chart">
+              <div class="bc"><div class="bf" style="height:63px"></div><div class="bv">78%</div><div class="bl">Mon</div></div>
+              <div class="bc"><div class="bf hi" style="height:69px"></div><div class="bv">85%</div><div class="bl">Tue</div></div>
+              <div class="bc"><div class="bf" style="height:58px"></div><div class="bv">72%</div><div class="bl">Wed</div></div>
+              <div class="bc"><div class="bf hi" style="height:73px"></div><div class="bv">90%</div><div class="bl">Thu</div></div>
+              <div class="bc"><div class="bf hi" style="height:71px"></div><div class="bv">88%</div><div class="bl">Fri</div></div>
+              <div class="bc"><div class="bf" style="height:53px"></div><div class="bv">65%</div><div class="bl">Sat</div></div>
+            </div>
+          </div>
+          <div class="card" style="margin-bottom:0">
+            <div class="card-header"><div class="card-title">Today's classes</div></div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:var(--color-background-secondary);border-radius:var(--border-radius-md)"><div><div style="font-size:13px;font-weight:500">Data Structures</div><div style="font-size:11px;color:var(--color-text-tertiary);margin-top:2px">Room 204 · 09:00–10:30</div></div><span class="badge b-present">Done</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:var(--color-background-secondary);border-radius:var(--border-radius-md)"><div><div style="font-size:13px;font-weight:500">Algorithms Lab</div><div style="font-size:11px;color:var(--color-text-tertiary);margin-top:2px">Lab B · 11:00–12:30</div></div><span class="badge b-pending">Upcoming</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:var(--color-background-secondary);border-radius:var(--border-radius-md)"><div><div style="font-size:13px;font-weight:500">Linear Algebra</div><div style="font-size:11px;color:var(--color-text-tertiary);margin-top:2px">Room 108 · 14:00–15:30</div></div><span class="badge b-pending">Upcoming</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Recent OD requests</div><button class="action-btn" onclick="nav('od',document.querySelectorAll('.sb-item')[4])">View all</button></div>
+          <table><thead><tr><th>Student</th><th>Course</th><th>Date</th><th>Reason</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>Aarav Sharma</td><td>CS 301</td><td>14 Mar</td><td>Inter-college fest</td><td><span class="badge b-pending">Pending</span></td></tr>
+            <tr><td>Diya Nair</td><td>CS 204</td><td>13 Mar</td><td>NSS camp</td><td><span class="badge b-approved">Approved</span></td></tr>
+            <tr><td>Rohan Patel</td><td>MA 101</td><td>12 Mar</td><td>Sports tournament</td><td><span class="badge b-rejected">Rejected</span></td></tr>
+          </tbody></table>
+        </div>
+      </div>
+
+      <div id="s-monitor" class="screen">
+        <div class="card">
+          <div class="card-header">
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+              <div class="card-title">Mark attendance</div>
+              <select id="monitor-class-select" style="width:auto" onchange="renderMonitor()"></select>
+              <select id="monitor-date-select" style="width:auto" onchange="renderMonitor()"></select>
+            </div>
+            <div id="monitor-meta" style="font-size:12px;color:var(--color-text-secondary);margin-top:6px">Select a class to view marked attendance.</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="action-btn" onclick="bulkMark('present')">All present</button>
+              <button class="action-btn" onclick="bulkMark('absent')">All absent</button>
+              <button class="btn-primary" onclick="saveAtt()">Save attendance</button>
+            </div>
+          </div>
+          <div style="display:flex;gap:12px;margin-bottom:16px">
+            <div style="flex:1;background:#E1F5EE;border-radius:var(--border-radius-md);padding:10px 14px"><div style="font-size:11px;color:#085041">Present</div><div style="font-size:20px;font-weight:500;color:#085041" id="cnt-p">0</div></div>
+            <div style="flex:1;background:#FCEBEB;border-radius:var(--border-radius-md);padding:10px 14px"><div style="font-size:11px;color:#791F1F">Absent</div><div style="font-size:20px;font-weight:500;color:#791F1F" id="cnt-a">0</div></div>
+            <div style="flex:1;background:#FAEEDA;border-radius:var(--border-radius-md);padding:10px 14px"><div style="font-size:11px;color:#633806">Late</div><div style="font-size:20px;font-weight:500;color:#633806" id="cnt-l">0</div></div>
+          </div>
+          <div class="att-grid" id="att-grid"></div>
+          <div style="font-size:12px;color:var(--color-text-tertiary);margin-top:6px">Click a card to cycle: Present → Absent → Late → Present</div>
+        </div>
+      </div>
+
+      <div id="s-report" class="screen">
+        <div class="card">
+          <div class="card-header">
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+              <div class="card-title">Student attendance report</div>
+              <select style="width:auto">
+                <option>CS 301 — Data Structures</option>
+                <option>CS 204 — Algorithms Lab</option>
+                <option>MA 101 — Linear Algebra</option>
+              </select>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <input class="search-input" placeholder="Search student..." oninput="filterReport(this.value)">
+              <div class="pill-tabs">
+                <div class="pill active" onclick="filterRepStatus('all',this)">All</div>
+                <div class="pill" onclick="filterRepStatus('low',this)">At risk</div>
+                <div class="pill" onclick="filterRepStatus('ok',this)">Safe</div>
+              </div>
+            </div>
+          </div>
+          <div style="overflow-x:auto">
+          <table style="table-layout:fixed;min-width:620px">
+            <thead>
+              <tr>
+                <th class="rep-th" style="width:95px">Roll no.</th>
+                <th class="rep-th">Student name</th>
+                <th class="rep-th" style="width:130px">Programme</th>
+                <th class="rep-th" style="width:75px">Sessions</th>
+                <th class="rep-th" style="width:75px">Attended</th>
+                <th class="rep-th" style="width:110px">Attendance</th>
+                <th class="rep-th" style="width:75px">Status</th>
+              </tr>
+            </thead>
+            <tbody id="rep-body"></tbody>
+          </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="s-od" class="screen">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">OD / on-duty requests</div>
+            <div class="pill-tabs">
+              <div class="pill active" onclick="filterOD('all',this)">All</div>
+              <div class="pill" onclick="filterOD('pending',this)">Pending</div>
+              <div class="pill" onclick="filterOD('approved',this)">Approved</div>
+              <div class="pill" onclick="filterOD('rejected',this)">Rejected</div>
+            </div>
+          </div>
+          <div id="od-list"></div>
+        </div>
+      </div>
+
+      <div id="s-sub" class="screen">
+        <div class="two-col">
+          <div>
+            <div class="card" style="margin-bottom:0">
+              <div class="card-header"><div class="card-title">Notify substitute teacher</div></div>
+              <div class="form-group"><label class="form-label">Unavailable date</label><input type="text" value="18 Mar 2026 (Wednesday)"></div>
+              <div class="form-group"><label class="form-label">Class / session</label>
+                <select><option>CS 301 — Data Structures (09:00–10:30)</option><option>CS 204 — Algorithms Lab (11:00–12:30)</option><option>MA 101 — Linear Algebra (14:00–15:30)</option></select>
+              </div>
+              <div class="form-group"><label class="form-label">Preferred substitute</label>
+                <select><option>Dr. Priya Nair (CSE)</option><option>Prof. Suresh Kumar (CSE)</option><option>Dr. Meena Rao (IT)</option><option>Auto-assign by department</option></select>
+              </div>
+              <div class="form-group"><label class="form-label">Topic to be covered</label><textarea placeholder="e.g. Binary trees — insertion and traversal"></textarea></div>
+              <div class="form-group"><label class="form-label">Additional notes</label><textarea placeholder="Any instructions for the substitute..." style="min-height:60px"></textarea></div>
+              <button class="btn-primary" onclick="sendSub()">Send notification</button>
+              <div id="sub-success" style="display:none;margin-top:12px" class="sub-sent"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#0F6E56" stroke-width="1.5"><path d="M3 8l4 4 6-6"/></svg>Notification sent to Dr. Priya Nair</div>
+            </div>
+          </div>
+          <div>
+            <div class="card" style="margin-bottom:0">
+              <div class="card-header"><div class="card-title">Substitute history</div></div>
+              <div class="notif-card"><div class="notif-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#185FA5" stroke-width="1.5"><circle cx="6" cy="5" r="2.5"/><path d="M2 13c0-2.2 1.8-4 4-4M10 9l1.5 1.5L14 8"/></svg></div><div><div style="font-size:13px;font-weight:500;color:var(--color-text-primary)">Dr. Priya Nair covered CS 301</div><div style="font-size:12px;color:var(--color-text-secondary);margin-top:2px">10 Mar 2026 · Binary trees session · <span class="badge b-sent">Completed</span></div></div></div>
+              <div class="notif-card"><div class="notif-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#185FA5" stroke-width="1.5"><circle cx="6" cy="5" r="2.5"/><path d="M2 13c0-2.2 1.8-4 4-4M10 9l1.5 1.5L14 8"/></svg></div><div><div style="font-size:13px;font-weight:500;color:var(--color-text-primary)">Prof. Suresh Kumar covered MA 101</div><div style="font-size:12px;color:var(--color-text-secondary);margin-top:2px">2 Mar 2026 · Eigenvalues session · <span class="badge b-sent">Completed</span></div></div></div>
+              <div class="notif-card"><div class="notif-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#185FA5" stroke-width="1.5"><circle cx="6" cy="5" r="2.5"/><path d="M2 13c0-2.2 1.8-4 4-4M10 9l1.5 1.5L14 8"/></svg></div><div><div style="font-size:13px;font-weight:500;color:var(--color-text-primary)">Dr. Meena Rao covered CS 204</div><div style="font-size:12px;color:var(--color-text-secondary);margin-top:2px">22 Feb 2026 · Graph algorithms · <span class="badge b-sent">Completed</span></div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+const API_BASE = 'http://127.0.0.1:5000/api';
+const students=[
+  {roll:'311821104001',name:'Aarav Sharma',prog:'B.E. CSE',sessions:28,attended:26},
+  {roll:'311821104002',name:'Diya Nair',prog:'B.E. CSE',sessions:28,attended:27},
+  {roll:'311821104003',name:'Rohan Patel',prog:'B.E. CSE',sessions:28,attended:18},
+  {roll:'311821104004',name:'Priya Menon',prog:'B.E. CSE',sessions:28,attended:24},
+  {roll:'311821104005',name:'Kiran Bose',prog:'B.E. IT',sessions:28,attended:28},
+  {roll:'311821104006',name:'Sneha Iyer',prog:'B.E. CSE',sessions:28,attended:20},
+  {roll:'311821104007',name:'Vikram Das',prog:'B.E. IT',sessions:28,attended:25},
+  {roll:'311821104008',name:'Ananya Reddy',prog:'M.E. CSE',sessions:28,attended:27},
+  {roll:'311821104009',name:'Nihal Joshi',prog:'B.E. CSE',sessions:28,attended:21},
+  {roll:'311821104010',name:'Meera Krishnan',prog:'M.E. AI',sessions:28,attended:26},
+];
+const initStatus=['present','absent','present','late','present','absent','present','present','late','present'];
+let monStatus=[...initStatus];
+let classList=[];
+let activeClassId=null;
+let activeClassDate=null;
+let attendanceRecords=[];
+let repFilter='all',repSearch='',odFilter='all';
+
+const odData=[
+  {id:1,student:'Aarav Sharma',roll:'311821104001',prog:'B.E. CSE',course:'CS 301',date:'14 Mar',reason:'Inter-college tech fest — participant',status:'pending'},
+  {id:2,student:'Diya Nair',roll:'311821104002',prog:'B.E. CSE',course:'CS 204',date:'13 Mar',reason:'NSS camp — mandatory attendance',status:'pending'},
+  {id:3,student:'Priya Menon',roll:'311821104004',prog:'B.E. CSE',course:'CS 301',date:'12 Mar',reason:'Sports tournament — state level',status:'pending'},
+  {id:4,student:'Kiran Bose',roll:'311821104005',prog:'B.E. IT',course:'MA 101',date:'10 Mar',reason:'Workshop on ML — organised by IEEE',status:'approved'},
+  {id:5,student:'Rohan Patel',roll:'311821104003',prog:'B.E. CSE',course:'MA 101',date:'9 Mar',reason:'Personal emergency',status:'rejected'},
+];
+let odStatuses={1:'pending',2:'pending',3:'pending',4:'approved',5:'rejected'};
+
+function doLogin(){
+  const u=document.getElementById('l-user').value,p=document.getElementById('l-pass').value;
+  if(u&&p.length>=6){
+    document.getElementById('login-screen').style.display='none';
+    document.getElementById('portal').style.display='flex';
+    loadClasses().finally(()=>{ renderMonitor(); renderReport(); renderOD(); });
+  } else {document.getElementById('login-err').style.display='block';}
+}
+function doLogout(){document.getElementById('portal').style.display='none';document.getElementById('login-screen').style.display='flex';}
+
+function nav(id,el){
+  document.querySelectorAll('.sb-item').forEach(i=>i.classList.remove('active'));
+  if(el)el.classList.add('active');
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('s-'+id).classList.add('active');
+  const titles={dashboard:'Dashboard',monitor:'Class attendance monitoring',report:'Student attendance report',od:'OD / on-duty requests',sub:'Substitute teacher notification'};
+  document.getElementById('page-title').textContent=titles[id]||id;
+  if(id==='od')document.getElementById('od-badge').style.display='none';
+}
+
+function cycleStatus(i){const c=['present','absent','late'];monStatus[i]=c[(c.indexOf(monStatus[i])+1)%3];renderMonitor();}
+function bulkMark(s){monStatus=students.map(()=>s);renderMonitor();}
+function saveAtt(){
+  const btn=document.querySelector('[onclick="saveAtt()"]');
+  btn.textContent='Saved!';btn.style.background='#0F6E56';btn.style.borderColor='#0F6E56';
+  setTimeout(()=>{btn.textContent='Save attendance';btn.style.background='#185FA5';},2000);
+}
+
+function renderReport(){
+  const body=document.getElementById('rep-body');
+  const rows=students.filter(s=>{
+    const p=Math.round(s.attended/s.sessions*100);
+    const ms=repSearch===''||s.name.toLowerCase().includes(repSearch)||s.roll.includes(repSearch);
+    const mf=repFilter==='all'||(repFilter==='low'&&p<75)||(repFilter==='ok'&&p>=75);
+    return ms&&mf;
+  });
+  body.innerHTML=rows.map(s=>{
+    const p=Math.round(s.attended/s.sessions*100),low=p<75;
+    return`<tr>
+      <td style="color:var(--color-text-secondary);font-size:12px">${s.roll}</td>
+      <td style="font-weight:500">${s.name}</td>
+      <td style="color:var(--color-text-secondary)">${s.prog}</td>
+      <td style="text-align:center">${s.sessions}</td>
+      <td style="text-align:center">${s.attended}</td>
+      <td><div class="prog-wrap"><div class="prog"><div class="prog-fill ${low?'prog-warn':''}" style="width:${p}%"></div></div><span style="font-size:12px;color:${low?'#791F1F':'var(--color-text-secondary)'};font-weight:${low?'500':'400'}">${p}%</span></div></td>
+      <td><span class="badge ${low?'b-low':'b-ok'}">${low?'At risk':'Safe'}</span></td>
+    </tr>`;
+  }).join('');
+}
+function filterReport(v){repSearch=v.toLowerCase();renderReport();}
+function filterRepStatus(v,el){repFilter=v;document.querySelectorAll('#s-report .pill').forEach(p=>p.classList.remove('active'));el.classList.add('active');renderReport();}
+
+function renderOD(){
+  const list=document.getElementById('od-list');
+  const rows=odData.filter(o=>odFilter==='all'||odStatuses[o.id]===odFilter);
+  if(!rows.length){list.innerHTML='<div style="padding:24px;text-align:center;color:var(--color-text-tertiary);font-size:13px">No requests found.</div>';return;}
+  list.innerHTML=rows.map(o=>{
+    const st=odStatuses[o.id];
+    const bc=st==='pending'?'b-pending':st==='approved'?'b-approved':'b-rejected';
+    const btns=st==='pending'
+      ?`<div style="display:flex;gap:6px"><button class="action-btn btn-approve" onclick="actOD(${o.id},'approved')">Approve</button><button class="action-btn btn-reject" onclick="actOD(${o.id},'rejected')">Reject</button></div>`
+      :`<span class="badge ${bc}">${st.charAt(0).toUpperCase()+st.slice(1)}</span>`;
+    return`<div style="border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:14px 16px;margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px">
+        <div style="display:flex;gap:12px;align-items:flex-start">
+          <div style="width:36px;height:36px;border-radius:50%;background:#E6F1FB;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;color:#185FA5;flex-shrink:0">${o.student.split(' ').map(w=>w[0]).join('')}</div>
+          <div>
+            <div style="font-size:13px;font-weight:500;color:var(--color-text-primary)">${o.student}</div>
+            <div style="font-size:11px;color:var(--color-text-tertiary);margin-top:1px">${o.roll} · ${o.prog}</div>
+            <div style="font-size:12px;color:var(--color-text-secondary);margin-top:3px">${o.course} · ${o.date}</div>
+            <div style="font-size:13px;color:var(--color-text-primary);margin-top:6px">${o.reason}</div>
+          </div>
+        </div>
+        <div style="flex-shrink:0">${btns}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+function actOD(id,status){odStatuses[id]=status;renderOD();}
+function filterOD(v,el){odFilter=v;document.querySelectorAll('#s-od .pill').forEach(p=>p.classList.remove('active'));el.classList.add('active');renderOD();}
+
+async function loadClasses(){
+  const monitorClassSelect=document.getElementById('monitor-class-select');
+  const monitorDateSelect=document.getElementById('monitor-date-select');
+  monitorClassSelect.innerHTML='<option>Loading classes...</option>';
+  monitorDateSelect.innerHTML='<option>Loading dates...</option>';
+  try {
+    const resp = await fetch(`${API_BASE}/classes/today`);
+    const data = await resp.json();
+    if(data.success && data.classes && data.classes.length){
+      classList = data.classes;
+      activeClassId = classList[0].id;
+      activeClassDate = classList[0].class_date || new Date().toISOString().slice(0,10);
+      monitorClassSelect.innerHTML = classList.map(c =>
+        `<option value="${c.id}">${c.code} — ${c.subject_name} (${c.room_no})</option>`
+      ).join('');
+      const uniqueDates = [...new Set(classList.map(c => c.class_date))];
+      monitorDateSelect.innerHTML = uniqueDates.map(d =>
+        `<option value="${d}">${new Date(d).toLocaleDateString('en-US',{day:'numeric',month:'short',year:'numeric'})}</option>`
+      ).join('');
+      monitorClassSelect.value = activeClassId;
+      monitorDateSelect.value = activeClassDate;
+      return;
+    }
+  } catch (err) {
+    console.warn('Unable to load classes', err);
+  }
+  monitorClassSelect.innerHTML = '<option disabled>No classes available</option>';
+  monitorDateSelect.innerHTML = '<option disabled>--</option>';
+}
+
+function formatDisplayDate(dateString){
+  return new Date(dateString).toLocaleDateString('en-US',{day:'numeric',month:'short',year:'numeric'});
+}
+
+async function renderMonitor(){
+  const grid=document.getElementById('att-grid');
+  const monitorMeta=document.getElementById('monitor-meta');
+  const classSelect=document.getElementById('monitor-class-select');
+  const dateSelect=document.getElementById('monitor-date-select');
+  activeClassId = classSelect.value;
+  activeClassDate = dateSelect.value;
+  const currentClass = classList.find(c => c.id === activeClassId);
+  if(currentClass){
+    monitorMeta.textContent = `${currentClass.subject_name} · ${currentClass.room_no} · ${formatDisplayDate(activeClassDate)} · ${currentClass.start_time}–${currentClass.end_time}`;
+  } else {
+    monitorMeta.textContent = 'Select a class to view marked attendance.';
+  }
+  if(!activeClassId){
+    grid.innerHTML = '<div style="padding:24px;text-align:center;color:var(--color-text-secondary);font-size:13px">No class selected.</div>';
+    attendanceRecords = [];
+    updateCounts();
+    return;
+  }
+  try {
+    const resp = await fetch(`${API_BASE}/attendance/class/${activeClassId}?date=${activeClassDate}`);
+    const data = await resp.json();
+    if(data.success && Array.isArray(data.records)){
+      attendanceRecords = data.records;
+    } else {
+      attendanceRecords = [];
+    }
+  } catch (err) {
+    console.warn('Attendance fetch failed', err);
+    attendanceRecords = [];
+  }
+
+  if(attendanceRecords.length){
+    grid.innerHTML = attendanceRecords.map(r => `
+      <div class="att-cell present">
+        <div class="att-roll">${r.reg_no || '—'}</div>
+        <div class="att-name">${r.student_name}</div>
+        <div class="att-prog">${r.subject_name} · ${r.room_no || ''}</div>
+        <div class="att-status present">${r.status?.charAt(0).toUpperCase()+r.status?.slice(1)}</div>
+        <div style="font-size:11px;color:var(--color-text-secondary);margin-top:6px">Marked at ${r.marked_time} on ${formatDisplayDate(r.class_date)}</div>
+      </div>
+    `).join('');
+  } else {
+    grid.innerHTML = '<div style="padding:24px;text-align:center;color:var(--color-text-secondary);font-size:13px">No attendance has been marked yet for this class and date.</div>';
+  }
+  updateCounts();
+}
+
+function updateCounts(){
+  if(attendanceRecords.length){
+    document.getElementById('cnt-p').textContent = attendanceRecords.filter(r => r.status==='present').length;
+    document.getElementById('cnt-a').textContent = attendanceRecords.filter(r => r.status==='absent').length;
+    document.getElementById('cnt-l').textContent = attendanceRecords.filter(r => r.status==='late').length;
+  } else {
+    document.getElementById('cnt-p').textContent = monStatus.filter(s=>s==='present').length;
+    document.getElementById('cnt-a').textContent = monStatus.filter(s=>s==='absent').length;
+    document.getElementById('cnt-l').textContent = monStatus.filter(s=>s==='late').length;
+  }
+}
+
+function sendSub(){document.getElementById('sub-success').style.display='flex';}
+
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.getElementById('login-screen').style.display!=='none')doLogin();});
+</script>
+</body>
+</html>
